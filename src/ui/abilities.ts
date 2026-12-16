@@ -2,10 +2,10 @@ import { Construction, Drumstick, Lightbulb, Megaphone, Radar, Syringe, type Luc
 import type { AbilityId } from '../game/types';
 
 export const ABILITY_META: { id: AbilityId; name: string; icon: LucideIcon; does: string; cost: string }[] = [
-  { id: 'drone', name: 'Drone', icon: Radar, does: 'Lifts the fog to find the tiger', cost: 'Rotor noise adds fear' },
-  { id: 'light', name: 'Floodlight', icon: Lightbulb, does: 'Tiger routes around the light', cost: 'Adds fear if it is inside' },
-  { id: 'barricade', name: 'Barricade', icon: Construction, does: 'Blocks 3 tiles. Q to rotate', cost: 'Scares it if placed close' },
-  { id: 'bait', name: 'Bait', icon: Drumstick, does: 'Lures the tiger, +26 trust', cost: 'Useless while it panics' },
-  { id: 'megaphone', name: 'Megaphone', icon: Megaphone, does: 'Sends residents to shelters', cost: 'Loud: +fear if tiger is near' },
-  { id: 'calm', name: 'Vet Calm', icon: Syringe, does: 'Zone that drains fear fast', cost: 'Only 3, long recharge' },
+  { id: 'drone', name: 'Drone', icon: Radar, does: 'Lifts fog & refreshes Tactical Foresight', cost: 'Rotor noise adds +5 Fear if close' },
+  { id: 'light', name: 'Floodlight', icon: Lightbulb, does: 'Makes corridor expensive for tiger', cost: '+7 Fear/s & -2 Trust/s if inside; ignored in panic' },
+  { id: 'barricade', name: 'Barricade', icon: Construction, does: 'Blocks 3 tiles for 24s (Q rotates)', cost: '+9 Fear if placed within 4 tiles' },
+  { id: 'bait', name: 'Bait', icon: Drumstick, does: 'Lures tiger, +26 Trust if spaced out', cost: 'Ignored in panic; diminished trust if satiated' },
+  { id: 'megaphone', name: 'Megaphone', icon: Megaphone, does: 'Evacuates residents & press to shelters', cost: '+9 Fear if tiger is within 6 tiles' },
+  { id: 'calm', name: 'Vet Calm', icon: Syringe, does: 'Drops Fear fast & restores Trust', cost: 'Only 3 charges (2 in Crisis), 14s recharge' },
 ];

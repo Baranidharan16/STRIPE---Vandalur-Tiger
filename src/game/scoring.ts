@@ -1,9 +1,10 @@
 import { CONFIG as C } from './config';
 import { ABILITY_IDS } from './engine';
-import type { GameState, Outcome, Score } from './types';
+import type { ActionRecord, GameState, Outcome, Score } from './types';
 
 export function computeScore(s: GameState): Score {
-  const W = C.score, won = s.outcome === 'rescued';
+  const W = C.score;
+  const won = s.outcome === 'rescued';
   const avgStress = s.time > 0 ? s.stressIntegral / s.time : s.tiger.stress;
   let lines: Score['lines'];
   if (won) {
@@ -27,10 +28,77 @@ export function computeScore(s: GameState): Score {
   return { total, rank, lines };
 }
 
+export interface DebriefAnalysis {
+  avgStress: number;
+  resourcesUsed: number;
+  resourcesTotal: number;
+  civsEvacuated: number;
+  bestDecision: ActionRecord | null;
+  worstDecision: ActionRecord | null;
+  improvementTip: string;
+}
+
+export function analyzeMission(s: GameState): DebriefAnalysis {
+  const avgStress = s.time > 0 ? s.stressIntegral / s.time : s.tiger.stress;
+  const left = ABILITY_IDS.reduce((n, id) => n + s.abilities[id].charges, 0);
+  const total = ABILITY_IDS.reduce((n, id) => n + C.abilities[id].charges, 0);
+  const resourcesUsed = total - left;
+  const civsEvacuated = s.civilians.filter((c) => c.state === 'safe').length;
+
+  const actions = s.telemetry.actions;
+  let bestDecision: ActionRecord | null = null;
+  let worstDecision: ActionRecord | null = null;
+  for (const a of actions) {
+    if (!bestDecision || a.scoreImpact > bestDecision.scoreImpact) bestDecision = a;
+    if (!worstDecision || a.scoreImpact < worstDecision.scoreImpact) worstDecision = a;
+  }
+
+  let improvementTip = OUTCOME_COPY[s.outcome ?? 'timeout'].tip;
+  if (s.outcome === 'rescued') {
+    if (avgStress > 45) {
+      improvementTip = 'Place Floodlights 2–3 tiles ahead of the route rather than directly on the tiger to keep average Fear lower.';
+    } else if (resourcesUsed > 16) {
+      improvementTip = 'Track footprints and acoustic growls between Drone sweeps to conserve charges for an S-rank finish.';
+    } else if (s.safety < 90) {
+      improvementTip = 'Use Megaphone proactively when press crews or gatherings spawn near forest roads.';
+    }
+  }
+
+  return {
+    avgStress,
+    resourcesUsed,
+    resourcesTotal: total,
+    civsEvacuated,
+    bestDecision,
+    worstDecision,
+    improvementTip,
+  };
+}
+
 export const OUTCOME_COPY: Record<Outcome, { title: string; why: string; tip: string }> = {
-  rescued: { title: 'SAFE RETURN', why: 'STRIPE walked into the crate on its own. No one was hurt.', tip: 'Go for rank S: finish faster, keep stress low and spend fewer charges.' },
-  timeout: { title: 'TIME EXPIRED', why: 'The eight days ran out with the tiger still loose.', tip: 'Feed it about three baits to fill its trust, laying each one a little closer to the crate.' },
-  escaped: { title: 'PERIMETER BREACHED', why: 'The tiger held an exit for 3 seconds and slipped into the city.', tip: 'Read its cyan route. Put floodlights or a barricade between it and the red exit.' },
-  meltdown: { title: 'PANIC BOLT', why: 'Stress stayed at 100 for 4 seconds. The tiger bolted beyond control.', tip: 'Lights, crowds and noise all add fear. Drop a Calm zone on the tiger before stress hits 75.' },
-  civilians: { title: 'PUBLIC SAFETY FAILURE', why: 'Residents were close to the tiger for too long and the operation was called off.', tip: 'Use the Megaphone early to move residents into shelters, especially when the press arrives.' },
+  rescued: {
+    title: 'SAFE RETURN',
+    why: 'STRIPE walked into the transport enclosure on its own. Zero lives harmed.',
+    tip: 'Optimize for Rank S: finish faster, keep average Fear low, and conserve tactical charges.',
+  },
+  timeout: {
+    title: 'TIME EXPIRED',
+    why: 'The operational deadline elapsed with the tiger still loose in the division.',
+    tip: 'Space out 3 well-timed Baits or combine Bait + Vet Calm to reach 70 Trust before the final night.',
+  },
+  escaped: {
+    title: 'PERIMETER BREACHED',
+    why: 'The tiger held a red CITY boundary for 3 seconds and slipped into urban Chennai.',
+    tip: 'Check Tactical Foresight before placing Floodlights or Barricades ahead of its chosen exit corridor.',
+  },
+  meltdown: {
+    title: 'PANIC BOLT',
+    why: 'Fear remained at 100 for 4 seconds. The tiger bolted beyond safe containment.',
+    tip: 'Lights, close barricades, and crowds spike Fear. Deploy Vet Calm before Fear crosses 75.',
+  },
+  civilians: {
+    title: 'PUBLIC SAFETY FAILURE',
+    why: 'Residents or press crews stayed too close to the tiger until Civilian Safety dropped to 0%.',
+    tip: 'Respond quickly to Crowd and Press Crew alerts with Megaphone (5) to evacuate everyone to shelters.',
+  },
 };

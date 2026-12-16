@@ -32,5 +32,5 @@ export function buildTerrain(): Terrain[] {
 }
 export const CRATE: Vec = { x: 2, y: 9 };
 /** Tiger spawn candidates. Live Demo always uses the first. */
-export const SPAWNS: Vec[] = [{ x: 14, y: 8 }, { x: 13, y: 10 }, { x: 15, y: 7 }, { x: 17, y: 3 }, { x: 24, y: 9 }];
+export const SPAWNS: Vec[] = [{ x: 14, y: 8 }, { x: 13, y: 10 }, { x: 15, y: 7 }, { x: 17, y: 3 }, { x: 21, y: 9 }];
 export const isSolid = (t: Terrain) => t === 'building' || t === 'water' || t === 'fallen';
